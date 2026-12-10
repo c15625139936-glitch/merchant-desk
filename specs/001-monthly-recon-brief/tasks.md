@@ -130,9 +130,9 @@
 
 **Purpose**: 全量验证与合规扫描
 
-- [ ] T020 [P] [FR-013] 运行 `python3 -m unittest discover -s tests -p 'test_*.py' -v`，5 个用例全部 OK；并运行 `quickstart.md` 全部验证命令，简报输出统一用 `out/brief-ch05.md`
-- [ ] T021 [P] [FR-008] [FR-007] 更新 `quickstart.md`：把验证输出路径统一为 `out/brief-ch05.md`，注明 `out/brief.md` 为历史产物不得覆盖
-- [ ] T022 [FR-011] [FR-012] 合规扫描：`print`/`float`/第三方依赖/`data/` 只读/退出码，全部符合宪法原则
+- [x] T020 [P] [FR-013] 运行 `python3 -m unittest discover -s tests -p 'test_*.py' -v`，5 个用例全部 OK；并运行 `quickstart.md` 全部验证命令，简报输出统一用 `out/brief-ch05.md`
+- [x] T021 [P] [FR-008] [FR-007] 更新 `quickstart.md`：把验证输出路径统一为 `out/brief-ch05.md`，注明 `out/brief.md` 为历史产物不得覆盖
+- [x] T022 [FR-011] [FR-012] 合规扫描：`print`/`float`/第三方依赖/`data/` 只读/退出码，全部符合宪法原则
 
 ---
 
