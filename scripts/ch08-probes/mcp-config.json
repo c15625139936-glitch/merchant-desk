@@ -1,0 +1,1 @@
+{"mcpServers":{"sqlite":{"type":"stdio","command":"/opt/homebrew/bin/mcp-server-sqlite","args":[]}}}
