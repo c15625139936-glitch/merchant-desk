@@ -57,13 +57,13 @@
 
 ### Tests for User Story 1
 
-- [ ] T009 [US1] [FR-013] 在 `tests/test_brief.py` 写"正常汇总"用例，断言三项指标与 `out/recon_v1.csv` 逐项一致
+- [x] T009 [US1] [FR-013] 在 `tests/test_brief.py` 写"正常汇总"用例，断言三项指标与 `out/recon_v1.csv` 逐项一致
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] [FR-002] [FR-009] 在 `src/recon_v1.py` 实现三项整体指标聚合，`refunded` 只进退款单量；引用 `data-model.md` 的 `店铺汇总.order_count`、`店铺汇总.refund_count`、`月度统计结果.total_gmv`、`月度统计结果.total_orders`、`月度统计结果.total_refunds`
-- [ ] T011 [US1] [FR-005] 在 `src/recon_v1.py` 实现 Markdown 渲染骨架（标题 + 三项指标区块），验证输出到 `out/brief-ch05.md`
-- [ ] T012 [US1] [FR-007] 在 `src/recon_v1.py` 简报头部写入数据源文件名与口径版本 `v1.1`；引用 `data-model.md` 的 `简报.source_name`、`简报.caliber_version`
+- [x] T010 [US1] [FR-002] [FR-009] 在 `src/recon_v1.py` 实现三项整体指标聚合，`refunded` 只进退款单量；引用 `data-model.md` 的 `店铺汇总.order_count`、`店铺汇总.refund_count`、`月度统计结果.total_gmv`、`月度统计结果.total_orders`、`月度统计结果.total_refunds`
+- [x] T011 [US1] [FR-005] 在 `src/recon_v1.py` 实现 Markdown 渲染骨架（标题 + 三项指标区块），验证输出到 `out/brief-ch05.md`
+- [x] T012 [US1] [FR-007] 在 `src/recon_v1.py` 简报头部写入数据源文件名与口径版本 `v1.1`；引用 `data-model.md` 的 `简报.source_name`、`简报.caliber_version`
 
 **Checkpoint**: `python3 src/recon_v1.py data/orders.csv out/brief-ch05.md && cat out/brief-ch05.md`，三项数字与来源标注齐全。
 
@@ -77,11 +77,11 @@
 
 ### Tests for User Story 2
 
-- [ ] T013 [US2] [FR-013] 在 `tests/test_brief.py` 写头部店铺用例：单店数据 + 两家 GMV 并列数据，断言头部唯一且客单价正确
+- [x] T013 [US2] [FR-013] 在 `tests/test_brief.py` 写头部店铺用例：单店数据 + 两家 GMV 并列数据，断言头部唯一且客单价正确
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] [FR-003] 在 `src/recon_v1.py` 实现头部店铺识别与客单价输出，按未舍入 GMV 降序、`shop_id` 升序取第一；引用 `data-model.md` 的 `月度统计结果.top_shop`、`店铺汇总.avg_order_value`
+- [x] T014 [US2] [FR-003] 在 `src/recon_v1.py` 实现头部店铺识别与客单价输出，按未舍入 GMV 降序、`shop_id` 升序取第一；引用 `data-model.md` 的 `月度统计结果.top_shop`、`店铺汇总.avg_order_value`
 
 **Checkpoint**: `out/brief-ch05.md` 中头部店铺唯一可辨，客单价为两位小数。
 
@@ -95,11 +95,11 @@
 
 ### Tests for User Story 3
 
-- [ ] T015 [US3] [FR-013] 在 `tests/test_brief.py` 写“脏行跳过”用例：复制 `data/orders_edge.csv` 到临时目录作为输入，断言非法行产生 warning 且不进入任何数字；另构造一条 `unit_price=-9.90` 的临时样本（现有三份数据均无负单价，edge 样本实为负数量与空单价且已被拦截），断言该行被跳过且不贡献 GMV；不修改 `data/`。
+- [x] T015 [US3] [FR-013] 在 `tests/test_brief.py` 写“脏行跳过”用例：复制 `data/orders_edge.csv` 到临时目录作为输入，断言非法行产生 warning 且不进入任何数字；另构造一条 `unit_price=-9.90` 的临时样本（现有三份数据均无负单价，edge 样本实为负数量与空单价且已被拦截），断言该行被跳过且不贡献 GMV；不修改 `data/`。
 
 ### Implementation for User Story 3
 
-- [ ] T016 [US3] [FR-004] 在 `src/recon_v1.py` 实现各店明细区块，零 GMV 店铺仍保留；引用 `data-model.md` 的 `店铺汇总.shop_id`、`店铺汇总.order_count`、`店铺汇总.refund_count`、`店铺汇总.gmv`、`店铺汇总.avg_order_value`、`月度统计结果.shops`
+- [x] T016 [US3] [FR-004] 在 `src/recon_v1.py` 实现各店明细区块，零 GMV 店铺仍保留；引用 `data-model.md` 的 `店铺汇总.shop_id`、`店铺汇总.order_count`、`店铺汇总.refund_count`、`店铺汇总.gmv`、`店铺汇总.avg_order_value`、`月度统计结果.shops`
 - [ ] T023 [US3] [FR-014] 在 `src/recon_v1.py` 中统计跳过的非法行数与原因分类，并在简报中输出「跳过行数」区块；跳过数为 0 时输出「本次无跳过行」。
 
 **Checkpoint**: `out/brief-ch05.md` 明细行数等于店铺数，且无脏行贡献。
@@ -114,13 +114,13 @@
 
 ### Tests for User Story 4
 
-- [ ] T017 [US4] [FR-008] [FR-013] 在 `tests/test_brief.py` 新增第 5 个用例：从 `data/orders_v2.csv` 取重复的 `SO202612008` 两行（状态 `refunded`/`paid`、单价均 `59.00`），将 `order_time` 分别改为 `2026-11-10 09:30:11` 与 `2026-11-12 09:30:11` 后写入临时输入（原 12 月日期在统计窗外，不改写会空过）；断言去重后仅保留 `paid` 行，即 `order_count=1`、`gmv=59.00`、`refund_count=0`（`refund_count=0` 是区分去重前/后的关键断言）；临时输入放 `out/` 或系统临时目录，不修改 `data/`
+- [x] T017 [US4] [FR-008] [FR-013] 在 `tests/test_brief.py` 新增第 5 个用例：从 `data/orders_v2.csv` 取重复的 `SO202612008` 两行（状态 `refunded`/`paid`、单价均 `59.00`），将 `order_time` 分别改为 `2026-11-10 09:30:11` 与 `2026-11-12 09:30:11` 后写入临时输入（原 12 月日期在统计窗外，不改写会空过）；断言去重后仅保留 `paid` 行，即 `order_count=1`、`gmv=59.00`、`refund_count=0`（`refund_count=0` 是区分去重前/后的关键断言）；临时输入放 `out/` 或系统临时目录，不修改 `data/`
 
-- [ ] T018 [US4] [FR-013] 在 `tests/test_brief.py` 补"源缺失"用例：传入不存在的源路径，断言退出码 2 且不产出简报文件
+- [x] T018 [US4] [FR-013] 在 `tests/test_brief.py` 补"源缺失"用例：传入不存在的源路径，断言退出码 2 且不产出简报文件
 
 ### Implementation for User Story 4
 
-- [ ] T019 [US4] [FR-006] [FR-007] 在 `src/recon_v1.py` 确保简报自包含：来源、口径版本与全部数字均由同一次运行得出；引用 `data-model.md` 的 `简报.body`、`简报.source_name`、`简报.caliber_version`
+- [x] T019 [US4] [FR-006] [FR-007] 在 `src/recon_v1.py` 确保简报自包含：来源、口径版本与全部数字均由同一次运行得出；引用 `data-model.md` 的 `简报.body`、`简报.source_name`、`简报.caliber_version`
 
 **Checkpoint**: `out/brief-ch05.md` 可独立转发，`out/brief.md` 未被触碰。
 

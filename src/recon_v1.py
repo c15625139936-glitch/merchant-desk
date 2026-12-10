@@ -199,7 +199,7 @@ def main(argv: list[str]) -> int:
         if dst.suffix == ".md":
             f.write(render_brief(src, shops, skips))
         else:
-            w = csv.writer(f)
+            w = csv.writer(f, lineterminator="\n")
             w.writerow(HEADER)
             w.writerows(render_csv_rows(shops))
     logger.info("完成 - %d 家店写出到 %s", len(shops), dst)
