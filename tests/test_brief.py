@@ -194,6 +194,37 @@ class BriefTests(unittest.TestCase):
                 first_line, b"shop_id,order_count,gmv,avg_order_value,refund_count\n"
             )
 
+    def test_window_boundary(self) -> None:
+        """FR-010：口径文档未定义「窗口外行是否算跳过」，此处锁定当前实现的选择——静默排除、不计脏行。"""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "in.csv"
+            p.write_text(
+                "order_id,shop_id,order_time,status,sku,qty,unit_price\n"
+                "W1,S9100,2026-11-01 00:00:00,paid,SKU-W,1,10.00\n"
+                "W2,S9100,2026-11-30 23:59:59,paid,SKU-W,2,15.00\n"
+                "W3,S9100,2026-10-31 23:59:59,paid,SKU-W,1,99.00\n"
+                "W4,S9100,2026-12-01 00:00:00,paid,SKU-W,1,99.00\n",
+                encoding="utf-8",
+            )
+            rows, skips = load_rows(p, WINDOW_START, WINDOW_END)
+            self.assertEqual(skips["total"], 0)
+            self.assertEqual(
+                [",".join(r) for r in render_csv_rows(summarize(rows))],
+                ["S9100,2,40.00,20.00,0"],
+            )
+
+    def test_rounding_half_up(self) -> None:
+        """FR-011：客单价 0.125 用 ROUND_HALF_UP 得 0.13；若改用银行家舍入 ROUND_HALF_EVEN 会得 0.12，此断言用于区分两者。"""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "in.csv"
+            p.write_text(
+                "order_id,shop_id,order_time,status,sku,qty,unit_price\n"
+                "R1,S9101,2026-11-05 10:00:00,paid,SKU-R,1,0.20\n"
+                "R2,S9101,2026-11-06 10:00:00,paid,SKU-R,1,0.05\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(csv_rows(p), ["S9101,2,0.25,0.13,0"])
+
 
 if __name__ == "__main__":
     unittest.main()
