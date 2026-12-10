@@ -11,11 +11,13 @@
 ## 1. 生成简报
 
 ```bash
-python3 src/recon_v1.py data/orders.csv out/brief.md
-cat out/brief.md
+python3 src/recon_v1.py data/orders.csv out/brief-ch05.md
+cat out/brief-ch05.md
 ```
 
-预期：输出含数据源文件名与口径版本、三项整体指标、头部店铺及客单价、各店明细；所有金额两位小数。
+预期：输出含数据源文件名与口径版本、三项整体指标、头部店铺及客单价、各店明细、跳过行交代；所有金额两位小数。
+
+`out/brief.md` 是第四章历史产物，不得覆盖或删除；本特性的验证输出统一用 `out/brief-ch05.md`。
 
 ## 2. 口径基线不被破坏
 
@@ -32,7 +34,7 @@ diff out/recon_v1.csv out/_check.csv
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-预期：4 个用例全部 OK，分别覆盖正常汇总、退款剔除、脏行跳过、源缺失。
+预期：14 个用例全部 OK，覆盖正常汇总、退款剔除、脏行跳过、源缺失、头部店铺、客单价舍入、去重、时间窗边界、CSV 字节格式与跳过行交代（含零/非零分支）。
 
 ## 4. 失败语义
 
