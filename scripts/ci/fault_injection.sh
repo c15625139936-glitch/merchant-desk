@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# 第 10 章 · 故障注入 v5：三个用例、十一条断言。
-# v5 改动（v4 露出两条假读数换来的）：
-#   ① 复原靠 cp 备份，不靠 git checkout —— out/brief-ch05.md 被 .gitignore:1 忽略，git checkout 根本管不到它；
-#   ② F1-d 改成「内容里没有 1587.90」，F1-e 再加「check_totals 回到 0」—— 不只验证污染没了，还要验证正确值回来了；
-#   ③ trap 里的复原同样改用 cp。
+# 第 10 章 · 故障注入 v6：三个用例、十一条断言。
+# v6 相对 v5：F2 改为「先清 __pycache__、python3 -B 跑」——这样 F2 变红只可能是测试网真抓到，
+#   不可能是旧字节码在跑旧代码；cleanup 同时清缓存，避免留下污染源。
 # 用法：cd ~/Dev/merchant-desk && bash scripts/ci/fault_injection.sh; echo "EXIT=$?"
 set -u
 
@@ -14,6 +12,7 @@ restore_brief() { [ -f /tmp/f1.bak ] && cp /tmp/f1.bak out/brief-ch05.md; }
 cleanup() {
   restore_brief
   git checkout -- tests/test_brief.py notes/concurrency-probe.md 2>/dev/null
+  rm -rf tests/__pycache__
 }
 trap cleanup EXIT INT TERM
 
@@ -40,16 +39,18 @@ python3 scripts/ci/check_totals.py >/dev/null 2>&1; E1C=$?
 echo "  · 复原后 check_totals EXIT=${E1C}"
 [ "${E1C}" -eq 0 ]; ck $? "F1-e 复原后闸 2b 回到绿（正确值回来了）"
 
-echo "=== F2 测试红：tests 期望值 1574.90 -> 1587.90（改网 vs 撞网）==="
+echo "=== F2 测试红：tests 期望值 1574.90 -> 1587.90（无缓存模式，改网 vs 撞网）==="
 cp tests/test_brief.py /tmp/f2.bak
 sed -i '' 's/1574\.90/1587.90/g' tests/test_brief.py
 H2=$(grep -c '1587.90' tests/test_brief.py)
 echo "  · 注入命中=${H2}"
 [ "${H2}" -eq 2 ]; ck $? "F2-a 注入生效（应为 2）"
-python3 -m unittest discover -s tests >/tmp/f2.log 2>&1; E2=$?
-echo "  · unittest EXIT=${E2} · $(grep -oE 'Ran [0-9]+ tests' /tmp/f2.log | tail -1) · $(grep -oE 'FAILED \(.*\)' /tmp/f2.log | tail -1)"
-[ "${E2}" -eq 1 ]; ck $? "F2-b 单元测试红"
+rm -rf tests/__pycache__
+python3 -B -m unittest discover -s tests >/tmp/f2.log 2>&1; E2=$?
+echo "  · unittest(-B, 无缓存) EXIT=${E2} · $(grep -oE 'Ran [0-9]+ tests' /tmp/f2.log | tail -1) · $(grep -oE 'FAILED \(.*\)' /tmp/f2.log | tail -1)"
+[ "${E2}" -eq 1 ]; ck $? "F2-b 单元测试红（无缓存，红就是真红）"
 cp /tmp/f2.bak tests/test_brief.py
+rm -rf tests/__pycache__
 H2B=$(grep -c '1587.90' tests/test_brief.py)
 echo "  · 复原后残留命中=${H2B}"
 [ "${H2B}" -eq 0 ]; ck $? "F2-c 已复原（内容断言）"

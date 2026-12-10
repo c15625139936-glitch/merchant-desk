@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# 第 10 章 · 本地流水线（v4）：闸 0 在最前，任一红即总体红。
-# v4 相对 v3：只改闸 0 的措辞 —— 绿灯必须说明自己证明了什么、没证明什么。
+# 第 10 章 · 本地流水线（v5）：闸 0 在最前，任一红即总体红。
+# v5 相对 v4：闸 1 改为「先清 __pycache__、再 python3 -B 跑」——排除陈旧字节码造成的假红/假绿。
+#   机制：pyc 指纹 = 源文件 mtime(秒级) + size；等长替换（1574.90 -> 1587.90，均 7 字符）会让
+#   指纹双命中，Python 复用旧字节码，于是跑的是旧代码、读数与当前源码无关。第 6 章已实证同一机制。
 # 用法：cd ~/Dev/merchant-desk && bash scripts/ci/run_pipeline.sh; echo "EXIT=$?"
 set -u
 
@@ -42,8 +44,9 @@ if [ -n "${DIRTY}" ]; then
 fi
 say "GREEN clean:git 跟踪的业务文件无改动（范围声明：out/ 产物被 .gitignore:1 忽略、不在本闸覆盖内，由闸 2 与闸 2b 校验）"
 
-# 闸 1：单元测试
-gate tests 0 python3 -m unittest discover -s tests -q
+# 闸 1：单元测试（先清缓存、且不写缓存）
+rm -rf tests/__pycache__
+gate tests 0 python3 -B -m unittest discover -s tests -q
 
 # 闸 1b：测试数必须真的跑起来（防空转假绿）
 RAN="$(grep -oE 'Ran [0-9]+ tests' "${LOG}" | tail -1 | grep -oE '[0-9]+')"
