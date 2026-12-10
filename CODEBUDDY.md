@@ -1,42 +1,38 @@
 # CODEBUDDY.md
 
-This file provides guidance to CodeBuddy Code when working with code in this repository.
+本文件是本仓库的地图：这是什么项目、怎么跑、文件在哪。它不承载业务口径，也不承载编码规则——口径的唯一权威是 spec-numbers.md，编码红线在 .codebuddy/rules/python.md，多步流程在 .codebuddy/skills/。三处若冲突，以更专门的那份为准，本文件让位。
 
 ## 项目概述
 
-按店铺汇总订单的 CSV 对账工具,核心是一个独立 Python 脚本。仓库目前只有一份脚本、三份输入样例数据和一份输出样例;`tests/`、`evidence/`、`recon/`、`skills/` 目录为空,没有构建系统、依赖清单(`requirements.txt`/`pyproject.toml`)或测试框架。
+按店铺汇总订单的 CSV 对账工具。主线是单一脚本 src/recon_v1.py（210 行），已按 Speckit 规格化：规格件在 specs/001-monthly-recon-brief/，工程原则在 .specify/memory/constitution.md（15 条），口径冻结在 spec-numbers.md（v1.1 十条）。
 
 ## 常用命令
 
-运行对账脚本(需 Python 3.10+,使用了 `X | Y` 类型语法与 `from __future__ import annotations`):
+    python3 -m unittest discover -s tests -v          # 回归测试，14 个用例
+    python3 src/recon_v1.py data/orders.csv out/brief-ch05.md
+    python3 src/recon_v1.py data/orders.csv out/recon.csv
+    git tag --list
 
-```bash
-python src/recon_v1.py <输入.csv> <输出.csv>
-# 示例
-python src/recon_v1.py data/orders.csv out/recon_v1.csv
-```
+环境：Python 3.15.2（实测）。main() 按第二个参数的后缀分流：.md 输出六区块简报，.csv 输出对账表。参数不足或源文件不存在时退出码为 2。
 
-脚本的 `main()` 只接受两个位置参数:源 CSV 与目标 CSV;参数不足或源文件不存在时退出码为 2。没有可运行的测试命令;如需验证行为,直接对样例数据运行脚本并比对 `out/recon_v1.csv`。
+## 文件地图
 
-## 架构与数据处理流程
+- src/recon_v1.py —— 唯一实现。模块常量 WINDOW_START / WINDOW_END / CALIBER_VERSION；load_rows 返回 (rows, skips)；summarize 用未舍入 GMV 排序。
+- tests/test_brief.py —— 14 个用例，全部为完整字符串断言。
+- data/ —— orders.csv（11 月干净样例，24 行）、orders_v2.csv（12 月数据，含重复 order_id 与非法时间）、orders_edge.csv（异常行，仅供容错检验，任何行不得并入口径）。
+- out/ —— brief-ch05.md 是当前验证产物；recon_v1.csv 是第 4 章历史产物（CRLF），保留不动。
+- evidence/ —— ch03.md、ch04.md、ch05.md、ch06.md，逐章实验记录。
+- specs/001-monthly-recon-brief/ —— spec.md、plan.md、tasks.md、data-model.md、research.md、contracts/cli.md、quickstart.md。
 
-`src/recon_v1.py` 是唯一实现文件,流程分为三段:
+## 常驻来源的分工
 
-1. `load_rows(path, start, end)` — 用 `utf-8-sig` 读取 CSV,按行校验状态、时间格式、日期窗口、数量与单价,非法行记 WARNING 并跳过,返回标准化后的行字典(含 `amount = unit_price * qty`)。
-2. `summarize(rows)` — 按 `shop_id` 聚合,产出每家店的 `order_count`、`gmv`、`avg_order_value`、`refund_count`。
-3. `main(argv)` — CLI 入口,设置日志、调用上述两段、写回带 `HEADER` 的 CSV(自动创建输出目录)。
+- .codebuddy/rules/python.md —— 编码红线，8 组 32 条，每轮无条件生效。
+- .codebuddy/skills/recon-verify/SKILL.md —— 回归验证流程（先取证后清理），按需加载。
+- .codebuddy/commands/ —— 9 个 speckit.* 命令。
+- .specify/ —— 宪法、模板与 speckit 脚本。
 
-关键业务规则(改动前留意):
+## 维护约定
 
-- 合法状态仅 `paid`、`shipped`、`completed`、`refunded`,其余状态的行被丢弃。
-- `refunded` 行计入 `refund_count`,但不计入 `order_count` 与 `gmv`。
-- 金额用 `Decimal` 计算,统一 `quantize(Decimal("0.01"), ROUND_HALF_UP)`。
-- 统计日期窗口在 `main()` 中硬编码为 `2026-11-01 00:00:00` ~ `2026-11-30 23:59:59`;对其他周期对账需修改此处。
-- 输出按 GMV 降序、`shop_id` 升序排序。
-
-## 数据文件
-
-- `data/orders.csv` — 2026 年 11 月干净样例,共 24 条订单,对应当前输出 `out/recon_v1.csv`。
-- `data/orders_v2.csv` — 2026 年 12 月数据,含重复 `order_id`(`SO202612008`)和格式非法的时间(`2026/13/05 ...`),用于检验清洗逻辑。
-- `data/orders_edge.csv` — 专门构造的异常行(非法时间/状态/负数数量/空单价/空状态),用于检验跳过逻辑。
-- `out/recon_v1.csv` — 脚本对 `data/orders.csv` 的期望输出样例。
+- tests/、evidence/ 已存在且是有效产物。任何"它们为空""没有测试框架""没有可运行的测试命令"的说法都是过期信息。
+- 业务口径只写在 spec-numbers.md，本文件不复述。
+- 本文件每章封口时校对一次。它一旦失真，会以陈述句的形式污染每一轮上下文。
