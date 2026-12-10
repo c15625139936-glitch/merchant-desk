@@ -111,7 +111,7 @@ rename 或 replace；版本控制中 data/ 文件内容不因脚本运行而改�
 
 ## 技术边界（Technical Boundaries）
 
-项目形态：Python 3.10+ 单脚本对账工具，无构建系统、仅标准库。
+项目形态：Python 3.15（本地实测 3.15.2）单脚本对账工具，无构建系统、仅标准库。
 口径文件：spec-numbers.md，当前版本 v1.1（2026-12-10）；任何口径解释以该文件为准。
 权威数据：data/orders.csv（2026-11）；orders_edge.csv 与 orders_v2.csv
 仅作脏行容错样本，不并入统计。
@@ -134,4 +134,4 @@ PATCH 为澄清、措辞或日期修订。
 每次提交或 PR 必须验证 I–XV 全部原则；复杂度与豁免须在提交说明中写明理由。
 运行时开发指导见 .codebuddy/rules/python.md。
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.0.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
