@@ -25,8 +25,8 @@
 
 **Purpose**: 锁定口径来源，建立测试骨架
 
-- [ ] T001 [P] [FR-008] 核对 `spec-numbers.md` v1.1 与 `plan.md` 决策，确认口径常量唯一来源；只读，无文件改动
-- [ ] T002 [P] [FR-013] 创建 `tests/test_brief.py` 骨架，写入四个用例占位：正常汇总、退款剔除、脏行跳过、源缺失
+- [x] T001 [P] [FR-008] 核对 `spec-numbers.md` v1.1 与 `plan.md` 决策，确认口径常量唯一来源；只读，无文件改动
+- [x] T002 [P] [FR-013] 创建 `tests/test_brief.py` 骨架，写入四个用例占位：正常汇总、退款剔除、脏行跳过、源缺失
 
 **Checkpoint**: 口径来源唯一，测试骨架就位。T001 与 T002 文件不同，可并行。
 
@@ -38,12 +38,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 [FR-001] [FR-010] 在 `src/recon_v1.py` 顶部集中口径常量区：数据源 `data/orders.csv`、闭区间 `[2026-11-01 00:00:00, 2026-11-30 23:59:59]`、`VALID_STATUS`、`MONEY`；引用 `data-model.md` 的 `订单.shop_id`、`订单.order_time`、`订单.status`
-- [ ] T004 [FR-008] [FR-012] 在 `src/recon_v1.py` 修正行级清洗：非法状态、非法时间、`qty <= 0`、`unit_price` 为空/非正均记 warning 后跳过；引用 `data-model.md` 的 `订单.qty`、`订单.unit_price`、`订单.order_time`、`订单.status`
-- [ ] T005 [FR-008] 在 `src/recon_v1.py` 实现 `order_id` 去重：同一标识取 `order_time` 最新行，时间相同取靠后行；引用 `data-model.md` 的 `订单.order_id`
-- [ ] T006 [FR-012] 在 `src/recon_v1.py` 保持并验证源文件缺失返回退出码 2、不产出简报文件
-- [ ] T007 [FR-006] [FR-011] 在 `src/recon_v1.py` 确保金额全程 `Decimal`、累加保留未舍入精度、仅写出时量化到分；排序键按未舍入 GMV 取值（口径第 9 条字面要求，当前数据下结果与舍入后相同）；引用 `data-model.md` 的 `订单.amount`、`店铺汇总.gmv`、`店铺汇总.avg_order_value`
-- [ ] T008 [FR-013] 在 `src/recon_v1.py` 按第二参数扩展名分流：`.md` 生成简报（验证输出 `out/brief-ch05.md`），`.csv` 保持原汇总表
+- [x] T003 [FR-001] [FR-010] 在 `src/recon_v1.py` 顶部集中口径常量区：数据源 `data/orders.csv`、闭区间 `[2026-11-01 00:00:00, 2026-11-30 23:59:59]`、`VALID_STATUS`、`MONEY`；引用 `data-model.md` 的 `订单.shop_id`、`订单.order_time`、`订单.status`
+- [x] T004 [FR-008] [FR-012] 在 `src/recon_v1.py` 修正行级清洗：非法状态、非法时间、`qty <= 0`、`unit_price` 为空/非正均记 warning 后跳过；引用 `data-model.md` 的 `订单.qty`、`订单.unit_price`、`订单.order_time`、`订单.status`
+- [x] T005 [FR-008] 在 `src/recon_v1.py` 实现 `order_id` 去重：同一标识取 `order_time` 最新行，时间相同取靠后行；引用 `data-model.md` 的 `订单.order_id`
+- [x] T006 [FR-012] 在 `src/recon_v1.py` 保持并验证源文件缺失返回退出码 2、不产出简报文件
+- [x] T007 [FR-006] [FR-011] 在 `src/recon_v1.py` 确保金额全程 `Decimal`、累加保留未舍入精度、仅写出时量化到分；排序键按未舍入 GMV 取值（口径第 9 条字面要求，当前数据下结果与舍入后相同）；引用 `data-model.md` 的 `订单.amount`、`店铺汇总.gmv`、`店铺汇总.avg_order_value`
+- [x] T008 [FR-013] 在 `src/recon_v1.py` 按第二参数扩展名分流：`.md` 生成简报（验证输出 `out/brief-ch05.md`），`.csv` 保持原汇总表
 
 **Checkpoint**: 运行 `python3 src/recon_v1.py data/orders.csv out/_check.csv && diff out/recon_v1.csv out/_check.csv`，diff 无输出。
 
