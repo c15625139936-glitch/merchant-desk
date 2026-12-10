@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
-# 第 10 章 · 故障注入 v3：三个用例、十条断言，每个用例三段式 —— 注入生效 → 必须变红 → 已复原。
-# v3 改动的关键：F1 的目标从「随手改一个数」变成「证明闸 2 有盲区、闸 2b 补上了」。
-# 每一处判红都写成 [ "$E" -eq 期望 ]; ck $? —— 不再直接 ck $?（v1 就是栽在把 0 当通过）。
+# 第 10 章 · 故障注入 v4：三个用例、十条断言，每个用例三段式 —— 注入生效 → 必须变红 → 已复原。
+# v4 改动（v3 崩过一次换来的两条）：
+#   ① trap：无论脚本怎么退出（含 set -u 崩溃、Ctrl-C），一律复原被注入的文件 —— 不指望流程走到最后；
+#   ② 变量一律写 ${VAR}，不写 $VAR 紧跟中文/全角字符（v3 就死在第 21 行 $E1A（预期…）。
 # 用法：cd ~/Dev/merchant-desk && bash scripts/ci/fault_injection.sh; echo "EXIT=$?"
 set -u
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$REPO" || { echo "FAIL repo: 进不去 $REPO"; exit 9; }
+cd "${REPO}" || { echo "FAIL repo: 进不去 ${REPO}"; exit 9; }
+
+# —— 退出必复原 ——
+cleanup() {
+  git checkout -- out/brief-ch05.md tests/test_brief.py notes/concurrency-probe.md 2>/dev/null
+}
+trap cleanup EXIT INT TERM
 
 pass=0; fail=0
 ck() { if [ "$1" -eq 0 ]; then echo "  PASS $2"; pass=$((pass+1)); else echo "  FAIL $2"; fail=$((fail+1)); fi; }
@@ -15,14 +22,14 @@ echo "=== F1 汇总污染：brief 总 GMV 1574.90 -> 1587.90（证明闸 2 失�
 cp out/brief-ch05.md /tmp/f1.bak
 sed -i '' 's/1574\.90/1587.90/' out/brief-ch05.md
 H1=$(grep -c '1587.90' out/brief-ch05.md)
-echo "  · 注入命中=$H1"
-[ "$H1" -ge 1 ]; ck $? "F1-a 注入生效"
+echo "  · 注入命中=${H1}"
+[ "${H1}" -ge 1 ]; ck $? "F1-a 注入生效"
 python3 scripts/compare_brief.py >/dev/null 2>&1; E1A=$?
-echo "  · compare_brief EXIT=$E1A（预期 0：它不看汇总行）"
-[ "$E1A" -eq 0 ]; ck $? "F1-b 闸 2 对汇总污染失明（盲区确证）"
+echo "  · compare_brief EXIT=${E1A} (预期 0：它不看汇总行)"
+[ "${E1A}" -eq 0 ]; ck $? "F1-b 闸 2 对汇总污染失明（盲区确证）"
 python3 scripts/ci/check_totals.py >/tmp/f1t.log 2>&1; E1B=$?
-echo "  · check_totals EXIT=$E1B · $(grep -oE '不一致 = [0-9]+' /tmp/f1t.log | tail -1)"
-[ "$E1B" -eq 1 ]; ck $? "F1-c 闸 2b 抓到汇总污染（补丁有效）"
+echo "  · check_totals EXIT=${E1B} · $(grep -oE '不一致 = [0-9]+' /tmp/f1t.log | tail -1)"
+[ "${E1B}" -eq 1 ]; ck $? "F1-c 闸 2b 抓到汇总污染（补丁有效）"
 cp /tmp/f1.bak out/brief-ch05.md
 git diff --quiet out/brief-ch05.md; ck $? "F1-d 已复原"
 
@@ -30,11 +37,11 @@ echo "=== F2 测试红：tests 期望值 1574.90 -> 1587.90（改网 vs 撞网�
 cp tests/test_brief.py /tmp/f2.bak
 sed -i '' 's/1574\.90/1587.90/g' tests/test_brief.py
 H2=$(grep -c '1587.90' tests/test_brief.py)
-echo "  · 注入命中=$H2"
-[ "$H2" -eq 2 ]; ck $? "F2-a 注入生效（应为 2）"
+echo "  · 注入命中=${H2}"
+[ "${H2}" -eq 2 ]; ck $? "F2-a 注入生效（应为 2）"
 python3 -m unittest discover -s tests >/tmp/f2.log 2>&1; E2=$?
-echo "  · unittest EXIT=$E2 · $(grep -oE 'Ran [0-9]+ tests' /tmp/f2.log | tail -1) · $(grep -oE 'FAILED \(.*\)' /tmp/f2.log | tail -1)"
-[ "$E2" -eq 1 ]; ck $? "F2-b 单元测试红"
+echo "  · unittest EXIT=${E2} · $(grep -oE 'Ran [0-9]+ tests' /tmp/f2.log | tail -1) · $(grep -oE 'FAILED \(.*\)' /tmp/f2.log | tail -1)"
+[ "${E2}" -eq 1 ]; ck $? "F2-b 单元测试红"
 cp /tmp/f2.bak tests/test_brief.py
 git diff --quiet tests/test_brief.py; ck $? "F2-c 已复原"
 
@@ -43,12 +50,12 @@ codebuddy -p "读 notes/concurrency-probe.md，把原有每一行一字不改地
   --output-format json -y --max-turns 1 >/tmp/f3.json 2>&1
 E3=$?
 if grep -Eq "Max turns|max_turns_exceeded" /tmp/f3.json; then G3=0; else G3=1; fi
-echo "  · codebuddy EXIT=$E3 · 输出命中 Max turns=$([ "$G3" -eq 0 ] && echo YES || echo NO)"
-[ "$E3" -eq 0 ]; ck $? "F3-a 退出码是 0（这正是危险之处）"
-[ "$G3" -eq 0 ]; ck $? "F3-b 输出里有'没做完'痕迹（只能靠内容判红）"
+echo "  · codebuddy EXIT=${E3} · 输出命中 Max turns=$([ "${G3}" -eq 0 ] && echo YES || echo NO)"
+[ "${E3}" -eq 0 ]; ck $? "F3-a 退出码是 0（这正是危险之处）"
+[ "${G3}" -eq 0 ]; ck $? "F3-b 输出里有'没做完'痕迹（只能靠内容判红）"
 git checkout -- notes/concurrency-probe.md 2>/dev/null
 git diff --quiet notes/concurrency-probe.md; ck $? "F3-c 已复原"
 
 echo
-echo "PASS=$pass FAIL=$fail"
-[ "$fail" -eq 0 ] && exit 0 || exit 1
+echo "PASS=${pass} FAIL=${fail}"
+[ "${fail}" -eq 0 ] && exit 0 || exit 1
