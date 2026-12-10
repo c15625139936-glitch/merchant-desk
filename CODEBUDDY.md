@@ -26,7 +26,7 @@
 
 ## 常驻来源的分工
 
-- .codebuddy/rules/python.md —— 编码红线，8 组 32 条，每轮无条件生效。
+- .codebuddy/rules/python.md —— 编码红线，9 组 40 条，每轮无条件生效。
 - .codebuddy/skills/recon-verify/SKILL.md —— 回归验证流程（先取证后清理），按需加载。
 - .codebuddy/commands/ —— 9 个 speckit.* 命令。
 - .specify/ —— 宪法、模板与 speckit 脚本。
