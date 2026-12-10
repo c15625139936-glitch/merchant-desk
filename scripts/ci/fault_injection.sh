@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# 第 10 章 · 故障注入 v2：三个用例，每个都三段式 —— 注入生效 → 必须变红 → 已复原。
-# v2 相对 v1：把每个中间值打印出来（命中数、退出码、Ran 行、失败摘要），红了自己说原因。
+# 第 10 章 · 故障注入 v3：三个用例、十条断言，每个用例三段式 —— 注入生效 → 必须变红 → 已复原。
+# v3 改动的关键：F1 的目标从「随手改一个数」变成「证明闸 2 有盲区、闸 2b 补上了」。
+# 每一处判红都写成 [ "$E" -eq 期望 ]; ck $? —— 不再直接 ck $?（v1 就是栽在把 0 当通过）。
 # 用法：cd ~/Dev/merchant-desk && bash scripts/ci/fault_injection.sh; echo "EXIT=$?"
 set -u
 
@@ -10,19 +11,22 @@ cd "$REPO" || { echo "FAIL repo: 进不去 $REPO"; exit 9; }
 pass=0; fail=0
 ck() { if [ "$1" -eq 0 ]; then echo "  PASS $2"; pass=$((pass+1)); else echo "  FAIL $2"; fail=$((fail+1)); fi; }
 
-echo "=== F1 数值污染：brief 总 GMV 1574.90 -> 1587.90（第 4 章那个人工错值）==="
+echo "=== F1 汇总污染：brief 总 GMV 1574.90 -> 1587.90（证明闸 2 失明、闸 2b 有效）==="
 cp out/brief-ch05.md /tmp/f1.bak
 sed -i '' 's/1574\.90/1587.90/' out/brief-ch05.md
 H1=$(grep -c '1587.90' out/brief-ch05.md)
 echo "  · 注入命中=$H1"
 [ "$H1" -ge 1 ]; ck $? "F1-a 注入生效"
-python3 scripts/compare_brief.py >/dev/null 2>&1; E1=$?
-echo "  · compare_brief EXIT=$E1"
-[ "$E1" -eq 1 ]; ck $? "F1-b 逐行比对照红"
+python3 scripts/compare_brief.py >/dev/null 2>&1; E1A=$?
+echo "  · compare_brief EXIT=$E1A（预期 0：它不看汇总行）"
+[ "$E1A" -eq 0 ]; ck $? "F1-b 闸 2 对汇总污染失明（盲区确证）"
+python3 scripts/ci/check_totals.py >/tmp/f1t.log 2>&1; E1B=$?
+echo "  · check_totals EXIT=$E1B · $(grep -oE '不一致 = [0-9]+' /tmp/f1t.log | tail -1)"
+[ "$E1B" -eq 1 ]; ck $? "F1-c 闸 2b 抓到汇总污染（补丁有效）"
 cp /tmp/f1.bak out/brief-ch05.md
-git diff --quiet out/brief-ch05.md; ck $? "F1-c 已复原"
+git diff --quiet out/brief-ch05.md; ck $? "F1-d 已复原"
 
-echo "=== F2 测试红：tests 期望值 1574.90 -> 1587.90（改网 vs 撞网的反向用例）==="
+echo "=== F2 测试红：tests 期望值 1574.90 -> 1587.90（改网 vs 撞网）==="
 cp tests/test_brief.py /tmp/f2.bak
 sed -i '' 's/1574\.90/1587.90/g' tests/test_brief.py
 H2=$(grep -c '1587.90' tests/test_brief.py)
@@ -41,7 +45,7 @@ E3=$?
 if grep -Eq "Max turns|max_turns_exceeded" /tmp/f3.json; then G3=0; else G3=1; fi
 echo "  · codebuddy EXIT=$E3 · 输出命中 Max turns=$([ "$G3" -eq 0 ] && echo YES || echo NO)"
 [ "$E3" -eq 0 ]; ck $? "F3-a 退出码是 0（这正是危险之处）"
-[ "$G3" -eq 0 ]; ck $? "F3-b 输出里有'没做完'痕迹（内容判红才抓得到）"
+[ "$G3" -eq 0 ]; ck $? "F3-b 输出里有'没做完'痕迹（只能靠内容判红）"
 git checkout -- notes/concurrency-probe.md 2>/dev/null
 git diff --quiet notes/concurrency-probe.md; ck $? "F3-c 已复原"
 
