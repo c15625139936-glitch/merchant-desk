@@ -31,6 +31,8 @@
 | `total_gmv` | 总 GMV | 各店未舍入 GMV 之和，写出时量化到分 |
 | `total_orders` | 总单量 | 各店单量之和 |
 | `total_refunds` | 退款单量 | 各店退款单量之和 |
+| `skipped_rows` | 跳过行数 | 统计跳过的非法行数量（spec-numbers.md 第 3 条） |
+| `skip_reasons` | 原因分类计数 | 按跳过原因分类计数（spec-numbers.md 第 3 条） |
 | `top_shop` | 头部店铺 | 按未舍入 GMV 降序、GMV 相同按 `shop_id` 字符串升序取第一（口径文档第 9 条） |
 | `shops` | 各店明细 | 按上述同一排序规则排列 |
 
@@ -80,6 +82,8 @@
 | `月度统计结果.total_gmv` | 各店未舍入 GMV 之和，写出时量化到分 | spec-numbers.md 第 6 条 |
 | `月度统计结果.total_orders` | 各店单量之和 | spec-numbers.md 第 5 条（单量不计退款） |
 | `月度统计结果.total_refunds` | 各店退款单量之和 | spec-numbers.md 第 5 条 |
+| `月度统计结果.skipped_rows` | 统计跳过的非法行数量 | spec-numbers.md 第 3 条 |
+| `月度统计结果.skip_reasons` | 按跳过原因分类计数 | spec-numbers.md 第 3 条 |
 | `月度统计结果.top_shop` | 未舍入 GMV 降序、GMV 相同按 `shop_id` 升序取第一 | spec-numbers.md 第 9 条 |
 | `月度统计结果.shops` | 同一排序规则 | spec-numbers.md 第 9 条 |
 | `简报.source_name` | 取自脚本第一个位置参数，写入简报头部 | 宪法原则 IX（非口径文档条款） |
