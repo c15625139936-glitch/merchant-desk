@@ -3,3 +3,4 @@ __pycache__/
 database.db
 database.db-wal
 database.db-shm
+.codebuddy/settings.local.json
